@@ -307,42 +307,6 @@ void dwiNormalize(const Nrrd *raw, Nrrd *& normalized)
       }
     }
 
-  // ATTENTION: Slicer3 employs an RAS coordinate frame
-  // So the ijk->world matrix and measurement frame used in the program have to be transformed into the RAS
-  // coordinate frame in order to make the output tracts lie in the right position when rendered by Slicer
-  if( normalized->space != nrrdSpaceRightAnteriorSuperior )
-    {
-
-    std::cout << "Converting the world coordinate system to RAS" << std::endl;
-
-    const bool usesLAS = (normalized->space == nrrdSpaceLeftAnteriorSuperior);
-    const bool usesLPS = (normalized->space == nrrdSpaceLeftPosteriorSuperior);
-    for( int i = 1; i < DATA_DIMENSION; i++ )
-      {
-      if( usesLAS || usesLPS )
-        {
-        normalized->axis[i].spaceDirection[0] = -normalized->axis[i].spaceDirection[0];
-        normalized->measurementFrame[i - 1][0] = -normalized->measurementFrame[i - 1][0];
-        }
-      if( usesLPS )
-        {
-        normalized->axis[i].spaceDirection[1] = -normalized->axis[i].spaceDirection[1];
-        normalized->measurementFrame[i - 1][1] = -normalized->measurementFrame[i - 1][1];
-        }
-      }
-
-    if( usesLAS || usesLPS )
-      {
-      normalized->spaceOrigin[0] = -normalized->spaceOrigin[0];
-      }
-    if( usesLPS )
-      {
-      normalized->spaceOrigin[1] = -normalized->spaceOrigin[1];
-      }
-
-    normalized->space = nrrdSpaceRightAnteriorSuperior;
-    }
-
   std::cout << "Data normalization finished!" << std::endl << std::endl;
 
 }
